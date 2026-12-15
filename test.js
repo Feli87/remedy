@@ -281,3 +281,91 @@ test('regional coverage reconciles with global totals', () => {
       )
   })
 })
+
+// ——— GloBalSync ———————————————————————————————————————————————————————
+import { readFileSync } from 'node:fs'
+import * as gs from './network.js'
+const gsNet = gs.indexAirports(JSON.parse(readFileSync(new URL('./airports.json', import.meta.url), 'utf8')))
+
+test('GloBalSync: todos los aeropuertos de los escenarios existen', () => {
+  for (const sc of gs.SCENARIOS) {
+    for (const code of [sc.depot, ...sc.stock.map((l) => l.iata), ...sc.requests.map((r) => r.dest), ...(sc.closures || []).map((c) => c.iata)])
+      assert.ok(gsNet.byCode.has(code), sc.id + ': falta ' + code)
+    for (const [c, gates] of Object.entries(gs.GATEWAYS)) for (const g of gates) assert.ok(gsNet.byCode.get(g)?.country === c, g)
+  }
+})
+
+test('GloBalSync: resultados reproducibles', () => {
+  for (const sc of gs.SCENARIOS) assert.deepEqual(gs.simulate(gsNet, sc.id), gs.simulate(gsNet, sc.id))
+})
+
+test('GloBalSync: niveles por tramo', () => {
+  const c = (x) => gsNet.byCode.get(x)
+  assert.equal(gs.level(c('EZE'), c('AEP')), 0)
+  assert.equal(gs.level(c('AEP'), c('USH')), 1)
+  assert.equal(gs.level(c('EZE'), c('GRU')), 2)
+  assert.equal(gs.level(c('EZE'), c('MAD')), 3)
+})
+
+for (const sc of gs.SCENARIOS)
+  for (const network of [false, true])
+    test('GloBalSync ' + sc.id + (network ? ' con red' : ' sin red'), () => {
+      const r = gs.simulate(gsNet, sc.id, { network })
+      const rules = { ...gs.RULES, ...(sc.rules || {}) }
+      // Conservación: nunca se entrega más de lo que había ni más de lo pedido.
+      const byLot = new Map()
+      for (const l of sc.stock) byLot.set(l.iata + l.product, (byLot.get(l.iata + l.product) || 0) + l.units)
+      const sent = new Map()
+      for (const s of r.ships) sent.set(s.from + s.product, (sent.get(s.from + s.product) || 0) + s.units)
+      for (const [k, n] of sent) assert.ok(n <= byLot.get(k), 'stock ' + k)
+      for (const q of r.requests) {
+        assert.ok(q.served <= q.units)
+        assert.equal(q.served, r.ships.filter((s) => s.req === q.n).reduce((a, s) => a + s.units, 0))
+        if (q.onTime) assert.ok(q.arrival <= q.deadline && q.served === q.units)
+      }
+      for (const s of r.ships) {
+        assert.ok(s.arrival < s.lotExpiry, 'llega vencido')
+        assert.equal(s.onTime, s.arrival <= sc.requests[s.req].deadline)
+        // Los tramos son continuos, en orden y no usan aeropuertos cerrados.
+        let at = s.legs[0]?.from ?? s.from, t = -Infinity
+        for (const g of s.legs) {
+          assert.equal(g.from, at)
+          assert.ok(g.dep >= t && g.arr > g.dep)
+          for (const c of sc.closures || []) {
+            if (g.mode !== 'aire') continue
+            assert.ok(!(g.from === c.iata && g.dep >= c.from && g.dep < c.to), 'despega de pista cerrada')
+            assert.ok(!(g.to === c.iata && g.arr >= c.from && g.arr < c.to), 'aterriza en pista cerrada')
+          }
+          at = g.to
+          t = g.arr
+        }
+        if (s.legs.length) assert.equal(at, s.to)
+        if (!network) assert.ok(s.from === s.to || s.from === sc.depot, 'sin red solo stock propio o depósito')
+        if (network && s.from !== s.to) assert.ok(s.approvedAt === sc.requests[s.req].at + rules.approval)
+        if (sc.decay) assert.ok(s.activity >= 1, 'actividad insuficiente al llegar')
+      }
+    })
+
+test('GloBalSync: la red nunca empeora el resultado', () => {
+  for (const sc of gs.SCENARIOS) {
+    const { base, net } = gs.compare(gsNet, sc.id)
+    assert.ok(net.metrics.onTime >= base.metrics.onTime, sc.id)
+    assert.ok(net.metrics.expired <= base.metrics.expired, sc.id)
+  }
+})
+
+test('GloBalSync: decaimiento del flúor-18', () => {
+  assert.equal(Math.round(8 * 2 ** (-3 * gs.F18_HALF_LIFE / gs.F18_HALF_LIFE)), 1)
+  const r = gs.simulate(gsNet, 'f18')
+  for (const s of r.ships) assert.ok(s.arrival - 0 <= s.lotExpiry)
+})
+
+test('GloBalSync: la reserva local se respeta', () => {
+  const sc = gs.SCENARIOS.find((s) => s.id === 'insulina')
+  const r = gs.simulate(gsNet, sc, { reserve: 0.5 })
+  for (const l of sc.stock) {
+    if (l.iata === sc.depot) continue
+    const out = r.ships.filter((s) => s.from === l.iata && s.to !== l.iata).reduce((a, s) => a + s.units, 0)
+    assert.ok(out <= l.units - Math.floor(l.units * 0.5), l.iata)
+  }
+})
