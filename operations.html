@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="es-AR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>REMEDY · Operaciones</title
+  ><link rel="stylesheet" href="/style.css" /><link
+    rel="stylesheet"
+    href="/operations.css"
+  />
+  <link rel="stylesheet" href="/editorial.css" />
+  <header>
+    <a class="brand" href="/"><span class="mark">✚</span> REMEDY</a>
+    <nav>
+      <a href="/">Centro global</a><a class="mint" href="#map">Operaciones</a
+      ><a href="/air.html">Vuelos</a><a href="#balance">Resultados</a>
+      <a href="/validation.html">Pronósticos</a>
+    </nav>
+    <small>SIMULACIÓN · 365 DÍAS</small>
+  </header>
+  <main>
+    <div id="map" class="filters">
+      <label
+        >Escenario
+        <select id="event"></select></label
+      ><label
+        >Reserva en origen
+        <select id="reserve" aria-label="Reserva en origen">
+          <option>0%</option>
+          <option selected>10%</option>
+          <option>20%</option>
+          <option>30%</option>
+        </select></label
+      ><button id="review">Evaluar decisiones ↓</button
+      ><button id="compare">Comparar cierre anual ↓</button>
+    </div>
+
+    <div id="views" role="group" aria-label="Visualización">
+      <button data-mode="globe" aria-pressed="true">01　Globo</button
+      ><button data-mode="journey" aria-pressed="false">
+        02　Viaje del lote</button
+      ><button data-mode="equity" aria-pressed="false">03　Cobertura</button
+      ><select id="region" aria-label="Enfocar continente">
+        <option value="-1">Todo el mundo</option>
+      </select>
+    </div>
+    <section id="story" hidden>
+      <div class="storyHead">
+        <small>DEL ORIGEN AL DESTINO</small
+        ><select id="corridor" aria-label="Corredor del lote"></select>
+      </div>
+      <div class="storyBody">
+        <div>
+          <small id="stepnum"></small>
+          <h1 id="chapter"></h1>
+          <p id="message"></p>
+          <div class="value" id="amount"></div>
+          <small id="unit"></small>
+        </div>
+        <svg
+          id="scene"
+          viewBox="0 0 620 350"
+          role="img"
+          aria-label="Ilustración de la etapa logística"
+        ></svg>
+      </div>
+      <div id="chapters"></div>
+      <div class="transport">
+        <button id="prevChapter" aria-label="Etapa anterior">←</button
+        ><button id="narrate">▶ Reproducir</button
+        ><button id="nextChapter" aria-label="Etapa siguiente">→</button
+        ><select id="pace" aria-label="Duración por etapa">
+          <option value="12">12 s por etapa</option>
+          <option value="8" selected>8 s por etapa</option>
+          <option value="4">4 s por etapa</option></select
+        ><span id="lotId"></span>
+      </div>
+      <p id="storyNote"></p>
+    </section>
+    <section id="equity" hidden>
+      <small>DEMANDA CUBIERTA / ACUMULADO</small>
+      <h1>¿Quién sigue esperando?</h1>
+      <p>
+        La longitud representa la proporción cubierta en las sedes simuladas. El
+        tramo naranja muestra el faltante. Seleccioná un continente para verlo
+        en el globo.
+      </p>
+      <div id="bars"></div>
+      <p id="insight"></p>
+      <section id="regionalBalance">
+        <small>FALTANTE ACUMULADO · MISMA PRODUCCIÓN Y DEMANDA</small>
+        <div class="comparison">
+          <div>Sin traslados<strong id="without"></strong></div>
+          <div>Con traslados<strong id="withMoves"></strong></div>
+          <div id="deltaLabel">Reducción neta<strong id="net"></strong></div>
+        </div>
+        <p id="loss"></p>
+        <p>Comparamos unidades de medicamento, no personas. Una mejora regional puede ocultar faltantes en sedes individuales.</p>
+      </section>
+      <p>
+        Son datos de 28 sedes ficticias. No representan a poblaciones enteras.
+        La base antártica es un caso de investigación de baja demanda.
+      </p>
+    </section>
+    <section id="stage">
+      <div class="stats">
+        <small>OPERACIONES / 08</small>
+        <h1>Red mundial</h1>
+        <p>7 continentes · 28 sedes<br />14 corredores simulados</p>
+        <div id="kpi"></div>
+      </div>
+      <div class="world">
+        <canvas
+          id="planet"
+          width="1000"
+          height="1000"
+          aria-label="Globo con rutas simuladas. Selección de sedes disponible bajo el reproductor."
+        ></canvas>
+        <div class="key">✈ Aéreo　 ▪ Terrestre　 ↔ Girar</div>
+      </div>
+      <div class="card" id="manifest">
+        <div class="row"><b>Envíos del día</b><small id="count"></small></div>
+        <div id="legs"></div>
+        <p id="note"></p>
+      </div>
+    </section>
+    <section class="card" id="player">
+      <div class="transport">
+        <button id="back" aria-label="Día anterior">◀</button
+        ><button id="play">▶ Reproducir</button
+        ><button id="next" aria-label="Día siguiente">▶</button><b id="date"></b
+        ><select id="speed" aria-label="Velocidad">
+          <option value="0.08333333333333333" selected>12 s por día</option>
+          <option value=".25">4 s por día</option>
+          <option value="1">1 día/s</option>
+          <option value="5">5 días/s</option>
+          <option value="15">15 días/s</option>
+        </select>
+      </div>
+      <input
+        id="day"
+        type="range"
+        min="1"
+        max="365"
+        value="1"
+        aria-label="Día del año"
+      />
+      <div id="months"></div>
+    </section>
+    <section id="director" class="card">
+      <small>DIRECTOR DE OPERACIONES · SIMULACIÓN</small>
+      <h2>¿Qué cambia si intervenimos?</h2>
+      <p id="signal"></p>
+      <div class="filters">
+        <button id="preview" class="cta">Simular alternativas →</button
+        ><button id="incident">Probar incidente de calidad</button>
+      </div>
+      <div id="advice" hidden>
+        <div id="forecast"></div>
+        <div class="filters">
+          <label
+            >Decisión
+            <select id="policy"></select></label
+          ><button id="accept">Aplicar en simulación</button
+          ><button id="reject">Descartar</button>
+        </div>
+        <p id="delta"></p>
+        <p id="risk"></p>
+        <details>
+          <summary>Segunda lectura con NVIDIA</summary>
+          <p>
+            Se envía un resumen sintético para explicar las opciones. Solo vos
+            podés cambiar la simulación.
+          </p>
+          <div class="filters">
+            <select aria-label="Modelo" id="llm"></select
+            ><button id="explain" disabled>Consultar a NVIDIA</button>
+          </div>
+          <p id="reason"></p>
+        </details>
+      </div>
+      <p id="notice" role="status"></p>
+      <div class="filters">
+        <button id="undo" disabled>Deshacer última aplicación</button
+        ><button id="download">Descargar registro ↓</button>
+      </div>
+      <div id="history"></div>
+      <details>
+        <summary>Reglas de decisión y límites</summary>
+        <p>
+          Probamos 14 días de cambios sobre despachos nuevos, y observamos hasta
+          seis días más para incluir el cierre de sus lotes. La prueba se acorta
+          al terminar el año. La política adaptativa protege la media de demanda
+          de los últimos siete días más 5 %. La protección fija reserva 30 % y
+          la alternativa sin margen protege solo la demanda de referencia. El
+          incidente de calidad representa una falla de recepción en destino.
+          Durante el incidente de calidad se puede suspender la salida de los
+          corredores afectados. Nunca se libera una cuarentena.
+        </p>
+        <p>
+          La recomendación excluye opciones que aumenten el faltante acumulado
+          de alguna sede de origen o las retenciones frente a mantener la regla.
+          Prioriza menor faltante global, luego menos retenciones y menor costo.
+          Un empate conserva el plan. La simulación conoce el escenario futuro y
+          no es un pronóstico validado. Cambiar escenario o reserva inicia una
+          corrida nueva. El registro se conserva hasta recargar o cerrar la
+          pestaña.
+        </p>
+      </details>
+    </section>
+    <section id="ledger">
+      <small>REGISTRO DIARIO</small>
+      <div class="filters">
+        <h2>Inventario por sede</h2>
+        <select id="site" aria-label="Ver sede"></select>
+      </div>
+      <div id="inventory"></div>
+      <p>
+        Las cantidades corresponden al cierre de cada día. El movimiento sobre
+        el globo ilustra el trayecto y no representa tiempos reales de vuelo.
+      </p>
+    </section>
+    <section id="balance">
+      <small>ENSAYO 03 / DÍA 365</small>
+      <h2>¿Cuánto cambia con traslados?</h2>
+      <div id="annual"></div>
+      <details>
+        <summary>Revisar el método y las limitaciones</summary>
+        <p>
+          Este ensayo anual independiente usa catorce pares fijos de sedes y un
+          único producto sintético. Cada ciclo de hasta siete días genera en
+          origen el 136% del consumo de referencia y en destino el 55%. Los
+          ciclos se escalonan y se recortan al comienzo y al final del año. La
+          demanda observada varía según el día y la sede. Los dos planes usan
+          exactamente la misma producción y demanda.
+        </p>
+        <p>
+          Al inicio de cada ciclo se retiene la previsión de origen más la
+          reserva indicada. Se despacha en múltiplos de diez el mínimo entre
+          excedente, cupo y necesidad estimada. Entrega en el día, consumo
+          primero del lote recibido y vencimiento del saldo al cierre del ciclo.
+          La cuarentena es acumulativa y nunca cuenta como uso. Las rutas
+          terrestres unen Madrid con Lisboa y París con Berlín. Los códigos
+          identifican sedes de referencia, no vuelos comerciales. No hay
+          donaciones internacionales autorizadas ni datos en tiempo real.
+        </p>
+        <p>
+          El costo ilustrativo por envío es 60 USD más 0,18 USD por unidad para
+          aire y 20 USD más 0,08 para tierra, redondeado al dólar. Se excluyen
+          costos de producción y almacenamiento. Las perturbaciones duran del
+          día 121 al 180. El incidente de calidad afecta los corredores de
+          índice par, contando desde cero. Este motor determinista no requiere
+          NVIDIA ni estima impacto clínico.
+        </p>
+      </details>
+      <button class="cta" id="export">Descargar año simulado ↓</button>
+    </section>
+    <footer>
+      <a href="/estudio.html">Investigación</a><a href="/">Volver al mapa</a>
+    </footer>
+  </main>
+  <dialog>
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <div id="detail"></div>
+  </dialog>
+  <script type="module" src="/operations.js"></script>
+</html>

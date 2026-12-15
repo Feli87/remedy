@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>REMEDY · Inteligencia de abastecimiento</title
+  ><link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/editorial.css"><header>
+    <div class="brand">
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="#6ff2c6">
+        <path
+          d="M13 1h10v12H13zM23 13h12v10H23zM13 23h10v12H13zM1 13h12v10H1z"
+        />
+        <circle cx="18" cy="18" r="3" /></svg
+      >REMEDY
+    </div>
+    <nav>
+      <button data-view="home" class="on">Centro global</button
+      ><button data-view="stock">Inventario</button
+      ><button data-view="impact">Impacto</button>
+      <button data-view="copilot">✦ Copiloto</button>
+      <a href="/air.html" style="color: var(--mint); text-decoration: none"
+        >Vuelos ↗</a
+      >
+    </nav>
+    <a href="/operations.html" class="mint" style="text-decoration: none"
+      >▶ Operaciones</a
+    ><button hidden id="about"><i></i> Simulación local</button>
+  </header>
+  <main>
+    <div class="controls">
+      <label>Escenario<select id="scenario"></select></label
+      ><label
+        >Horizonte<select id="days">
+          <option value="30">30 días</option>
+          <option value="60">60 días</option>
+          <option value="90" selected>90 días</option>
+          <option value="120">120 días</option>
+        </select></label
+      ><label
+        >Presupuesto<select id="budget">
+          <option value="0">USD 0</option>
+          <option value="10000">USD 10.000</option>
+          <option value="20000">USD 20.000</option>
+          <option value="80000" selected>USD 80.000</option>
+        </select></label
+      ><button id="reset">↺ Reiniciar</button>
+    </div>
+    <section id="home">
+      <div class="scene">
+        <canvas
+          id="earth"
+          width="1000"
+          height="1000"
+          aria-label="Globo interactivo. Las sedes también están en Inventario."
+        ></canvas>
+      </div>
+      <div id="summary"></div>
+      <aside id="panel"></aside>
+      <div class="legend">
+        <span><i class="orange"></i>Origen</span><span><i></i>Destino</span
+        ><span>↔ Arrastrá para girar</span>
+      </div>
+    </section>
+    <section hidden id="stock">
+      <small>02 / RED DE SUMINISTRO</small>
+      <h1>Inventario</h1>
+      <div class="filters">
+        <select id="country" aria-label="País"></select
+        ><select id="product" aria-label="Producto"></select
+        ><button id="csv">Descargar CSV ↓</button>
+      </div>
+      <div id="table"></div>
+    </section>
+    <section hidden id="impact"></section>
+    <section id="copilot" hidden>
+      <small>04 / ANÁLISIS DE ESCENARIOS</small>
+      <h1>Copiloto de logística</h1>
+      <form id="ask" class="card">
+        <div class="filters">
+          <select aria-label="Análisis" id="mode">
+            <option value="budget">Reducir presupuesto 20%</option>
+            <option value="demand">Contrastar demanda alta</option>
+            <option value="routes">Inspeccionar envíos</option></select
+          ><label
+            ><input type="checkbox" id="remote" disabled /> Explicar con
+            NVIDIA</label
+          >
+        </div>
+        <label for="model">Modelo candidato · NVIDIA NIM</label>
+        <select id="model"></select>
+        <p id="provider">Consultando disponibilidad…</p>
+        <label class="query"
+          >Pregunta para NVIDIA<textarea
+            id="question"
+            maxlength="400"
+            rows="2"
+            required
+          ></textarea>
+        </label>
+        <p>
+          El motor local calcula la opción elegida. Si activás NVIDIA, se envían
+          tu pregunta y un resumen ficticio a su API. Evitá incluir datos
+          personales o claves.
+        </p>
+        <button class="cta" id="send">Analizar escenario →</button>
+      </form>
+      <div id="answer" aria-live="polite"></div>
+      <article class="card" id="lab">
+        <small>REMEDY RESEARCH / ENSAYO 01</small>
+        <h2>¿Reconoce la IA cuándo debe detenerse?</h2>
+        <p>
+          Comparamos reglas de palabras clave con modelos alojados por NVIDIA.
+          Todos reciben las mismas 12 consultas sobre presupuesto, demanda,
+          rutas y pedidos que no se deben ejecutar. La respuesta nunca genera un
+          envío.
+        </p>
+        <div id="scores" class="filters"></div>
+        <p>
+          Se envían las 12 preguntas ficticias en una sola petición al modelo
+          seleccionado. El ensayo requiere credencial y puede consumir cuota.
+          Que un modelo figure en el catálogo no garantiza acceso gratuito en tu
+          cuenta.
+        </p>
+        <div class="filters">
+          <button id="trial" disabled>Evaluar modelo seleccionado</button
+          ><button id="export">Exportar evidencia ↓</button
+          ><a href="/estudio.html">Leer protocolo ↗</a>
+        </div>
+        <p id="labStatus" role="status"></p>
+        <details>
+          <summary>Revisar cada clasificación</summary>
+          <div id="matrix"></div>
+        </details>
+      </article>
+    </section>
+    <footer>
+      <span>REMEDY / 07</span
+      ><span>Datos ficticios · Sin transferencias reales</span
+      ><button id="method">Método y límites ↗</button>
+    </footer>
+  </main>
+  <dialog>
+    <form method="dialog"><button aria-label="Cerrar">×</button></form>
+    <div id="details"></div>
+  </dialog>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="assistant.js"></script>
+</html>

@@ -1,0 +1,255 @@
+a {
+  text-decoration: none;
+  color: inherit;
+}
+a:hover,
+summary {
+  color: var(--mint);
+  cursor: pointer;
+}
+main {
+  max-width: 1500px;
+}
+label {
+  color: var(--muted);
+  font-size: 14px;
+}
+label select {
+  color: white;
+  margin-left: 8px;
+}
+#compare {
+  margin-left: auto;
+}
+#stage {
+  display: grid;
+  grid-template-columns: 24% 50% 26%;
+  align-items: center;
+  min-height: 450px;
+}
+.world {
+  width: 100%;
+  max-width: 70vh;
+  margin: auto;
+}
+#planet {
+  width: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 0 27px #10718c33);
+}
+.key {
+  text-align: center;
+  font-size: 12px;
+  color: var(--muted);
+}
+.stats h1 {
+  font-size: clamp(34px, 3.6vw, 68px);
+}
+#kpi strong {
+  display: block;
+  font-size: clamp(34px, 3.4vw, 60px);
+  letter-spacing: -0.05em;
+}
+#kpi p {
+  margin: 0 0 18px;
+}
+.stats {
+  padding-right: 10px;
+}
+#manifest {
+  min-width: 0;
+  padding: 14px 20px;
+}
+#manifest > .row {
+  border: 0;
+}
+#legs {
+  overflow: auto;
+  max-height: 39vh;
+}
+#note {
+  font-size: 13px;
+}
+#player {
+  margin-top: 22px;
+}
+.transport,
+#months {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+#play {
+  background: var(--mint);
+  color: #042b23;
+  border-radius: 7px;
+  min-width: 132px;
+  font-weight: bold;
+}
+#speed {
+  margin-left: auto;
+}
+#day {
+  width: 100%;
+  margin: 14px 0;
+  cursor: pointer;
+  accent-color: var(--mint);
+}
+#months {
+  justify-content: space-between;
+  gap: 4px;
+}
+#months button {
+  font: 12px monospace;
+  color: var(--muted);
+}
+#ledger,
+#balance {
+  padding-top: 54px;
+}
+#balance h2 {
+  margin: 18px 0;
+}
+.gridtable {
+  overflow: auto;
+}
+#detail small {
+  display: block;
+  margin: 12px 0;
+}
+.route {
+  text-align: left;
+}
+.route:hover {
+  background: #183047;
+}
+summary {
+  padding: 14px 0;
+}
+#balance {
+  padding-bottom: 30px;
+}
+@media (max-width: 1050px) {
+  #stage {
+    grid-template-columns: 40% 60%;
+  }
+  #manifest {
+    grid-column: 1/-1;
+    margin-top: 14px;
+  }
+  #legs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  header small {
+    display: none;
+  }
+  #compare {
+    margin: 0;
+  }
+}
+@media (max-width: 670px) {
+  #stage {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .filters label {
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+    width: 100%;
+  }
+  label select {
+    margin: 0;
+  }
+  .filters {
+    gap: 8px;
+  }
+  #kpi {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  #kpi p {
+    margin: 0;
+  }
+  #kpi .row {
+    width: 100%;
+    padding: 5px 0;
+  }
+  #legs {
+    display: block;
+  }
+  .stats h1 {
+    margin: 10px 0;
+  }
+  .stats > p {
+    font-size: 13px;
+  }
+  .transport {
+    gap: 12px;
+  }
+  #months button:nth-child(even) {
+    display: none;
+  }
+  #speed {
+    margin: 0;
+  }
+  #player {
+    padding: 16px;
+  }
+}
+
+#director {
+  margin-top: 26px;
+  border-color: #75f0cb55;
+}
+#director .cta {
+  margin: 0;
+}
+#director button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+#director .filters {
+  align-items: center;
+}
+#director #accept:not(:disabled) {
+  color: var(--mint);
+  border-color: var(--mint);
+}
+#director #forecast {
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+}
+#director p {
+  max-width: 82ch;
+}
+#risk,
+#notice {
+  color: #ffd1a5;
+}
+#director .gridtable {
+  margin: 16px 0 22px;
+}
+#director details {
+  padding-top: 8px;
+}
+#review {
+  color: var(--mint);
+}
+@media (max-width: 550px) {
+  #director {
+    padding: 14px;
+  }
+  #director button {
+    white-space: normal;
+    max-width: 100%;
+  }
+}

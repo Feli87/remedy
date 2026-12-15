@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="es-AR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>REMEDY · Validación temporal</title
+  ><link rel="stylesheet" href="style.css" />
+  <style>
+    main {
+      max-width: 1160px;
+      padding: 32px 0;
+    }
+    a,
+    summary {
+      color: var(--mint);
+    }
+    nav {
+      justify-content: space-between;
+      margin-bottom: 44px;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 68px);
+    }
+    .wrap {
+      overflow: auto;
+      max-height: 360px;
+    }
+    #series {
+      width: 100%;
+      height: 290px;
+    }
+    #cursor {
+      width: 100%;
+      accent-color: var(--mint);
+    }
+    .filters {
+      margin: 18px 0;
+    }
+    #readout {
+      font-variant-numeric: tabular-nums;
+      color: white;
+    }
+    summary {
+      cursor: pointer;
+      padding: 18px 0;
+    }
+    input[type='file'] {
+      max-width: 100%;
+    }
+    #error {
+      color: #ffc084;
+    }
+    .card {
+      margin-top: 20px;
+    }
+    label {
+      max-width: 100%;
+    }
+  </style>
+<link rel="stylesheet" href="/editorial.css">  <main>
+    <nav>
+      <a href="/operations.html">← Operaciones</a
+      ><a href="/air.html#study">Corredor aéreo</a>
+    </nav>
+    <small>REMEDY RESEARCH / 04</small>
+    <h1>¿Qué pronóstico falla menos?</h1>
+    <p id="source"></p>
+    <div class="card">
+      <div class="filters">
+        <label
+          >Comparar con la demanda observada
+          <select id="method"></select></label
+        ><button id="download">Descargar evidencia ↓</button>
+      </div>
+      <canvas
+        id="series"
+        aria-label="Demanda observada en blanco y pronóstico en verde. Valores disponibles en la tabla semanal."
+      ></canvas>
+      <input
+        type="range"
+        min="0"
+        id="cursor"
+        aria-label="Semana de evaluación"
+      />
+      <p id="readout"></p>
+    </div>
+    <section>
+      <h2>Resultados sobre las mismas semanas</h2>
+      <p id="summary"></p>
+      <div class="wrap" id="score"></div>
+      <p>
+        El error absoluto medio (MAE) indica cuántas unidades falla el método en
+        promedio. El RMSE penaliza más los errores grandes. Un sesgo negativo
+        indica que el método tiende a quedarse corto.
+      </p>
+    </section>
+    <details>
+      <summary>Inspeccionar semana por semana</summary>
+      <div id="weekly" class="wrap"></div>
+    </details>
+    <div class="card">
+      <small>PRUEBA LOCAL</small>
+      <h2>Usá tu propia serie agregada</h2>
+      <p>
+        CSV de una columna, sin encabezado, con 13 a 520 totales semanales
+        enteros del mismo producto y sede, del más antiguo al más reciente. Sin
+        datos personales. El archivo se procesa en esta pestaña.
+      </p>
+      <div class="filters">
+        <input
+          type="file"
+          id="file"
+          accept=".csv,.txt"
+          aria-label="Cargar totales semanales"
+        /><button id="reset">Restaurar ejemplo</button>
+      </div>
+      <p id="error" role="alert"></p>
+    </div>
+    <p>
+      Ventana móvil de 12 semanas. Para cada pronóstico solo se utilizan
+      observaciones anteriores. La comparación es descriptiva. No mide una
+      mejora clínica ni demuestra que el método ganador se generalice a otros
+      períodos. NVIDIA no participa en estos cálculos.
+    </p>
+  </main>
+  <script type="module">
+    import { metrics, names, sample, backtest } from './validation.js'
+    const $ = (id) => document.getElementById(id),
+      fmt = (x) => x.toLocaleString('es-AR', { maximumFractionDigits: 2 })
+    let rows, scores, source
+    for (const [key, name] of Object.entries(names))
+      $('method').add(new Option(name, key))
+    function table(headers, values) {
+      return (
+        '<table><thead><tr>' +
+        headers.map((x) => '<th>' + x + '</th>').join('') +
+        '</tr></thead><tbody>' +
+        values
+          .map(
+            (row) =>
+              '<tr>' +
+              row
+                .map(
+                  (x) =>
+                    '<td>' + (typeof x === 'number' ? fmt(x) : x) + '</td>',
+                )
+                .join('') +
+              '</tr>',
+          )
+          .join('') +
+        '</tbody></table>'
+      )
+    }
+    function draw() {
+      const canvas = $('series'),
+        w = canvas.clientWidth,
+        h = canvas.clientHeight,
+        c = canvas.getContext('2d'),
+        ratio = devicePixelRatio || 1
+      canvas.width = w * ratio
+      canvas.height = h * ratio
+      c.scale(ratio, ratio)
+      const key = $('method').value,
+        i = +$('cursor').value,
+        r = rows[i]
+      const all = rows.flatMap((x) => [x.actual, x[key]]),
+        lo = Math.min(...all),
+        hi = Math.max(...all)
+      const x = (j) => 70 + ((w - 85) * j) / Math.max(1, rows.length - 1),
+        y = (v) => 20 + (h - 50) * (1 - (v - lo) / (hi - lo || 1))
+      c.font = '12px Arial'
+      c.fillStyle = '#acbdce'
+      for (let k = 0; k <= 4; k++) {
+        const v = lo + ((hi - lo || 1) * k) / 4
+        c.fillText(fmt(v), 1, y(v) + 4, 62)
+        c.fillStyle = '#ffffff24'
+        c.fillRect(70, y(v), w - 85, 1)
+        c.fillStyle = '#acbdce'
+      }
+      c.fillText('S13', 70, h - 4)
+      c.fillText('S' + rows.at(-1).week, w - 42, h - 4)
+      c.fillRect(x(i), 10, 1, h - 30)
+      for (const k of ['actual', key]) {
+        c.strokeStyle = c.fillStyle = k === 'actual' ? '#ffffff' : '#74f3cb'
+        c.lineWidth = 2
+        c.beginPath()
+        rows.forEach((v, j) => c.lineTo(x(j), y(v[k])))
+        c.stroke()
+        c.beginPath()
+        c.arc(x(i), y(r[k]), 4, 0, 7)
+        c.fill()
+      }
+      $('readout').textContent =
+        'Semana ' +
+        r.week +
+        ' · Observado ' +
+        fmt(r.actual) +
+        ' · Pronóstico ' +
+        fmt(r[key]) +
+        ' · Error con signo ' +
+        fmt(r[key] - r.actual)
+    }
+    function load(data, label) {
+      rows = data
+      source = label
+      scores = metrics(rows)
+      $('source').textContent =
+        label +
+        ' · ' +
+        (rows.length + 12) +
+        ' semanas en total, ' +
+        rows.length +
+        ' pronósticos por método.'
+      $('cursor').max = rows.length - 1
+      $('cursor').value = rows.length - 1
+      $('method').value = 'linear'
+      $('summary').textContent =
+        'Menor MAE · ' +
+        scores
+          .filter((s) => s.mae === scores[0].mae)
+          .map((s) => names[s.key])
+          .join(' y ') +
+        ' con ' +
+        fmt(scores[0].mae) +
+        ' unidades. Menor RMSE · ' +
+        names[[...scores].sort((a, b) => a.rmse - b.rmse)[0].key] +
+        '.'
+      $('score').innerHTML = table(
+        ['Método', 'MAE', 'RMSE', 'Sesgo', 'Semanas subestimadas'],
+        scores.map((s) => [names[s.key], s.mae, s.rmse, s.bias, s.under]),
+      )
+      $('weekly').innerHTML = table(
+        ['Semana', 'Observado', ...Object.values(names)],
+        rows.map((r) => [r.week, r.actual, r.previous, r.average, r.linear]),
+      )
+      $('error').textContent = ''
+      draw()
+    }
+    $('file').onchange = async () => {
+      const f = $('file').files[0]
+      if (!f) return
+      try {
+        if (f.size > 20000) throw Error()
+        const v = (await f.text()).trim().split(/\r?\n/)
+        if (
+          v.length < 13 ||
+          v.length > 520 ||
+          v.some((x) => !/^\d{1,9}$/.test(x.trim()))
+        )
+          throw Error()
+        load(backtest(v.map(Number)), 'Serie local aportada por el usuario')
+      } catch {
+        $('error').textContent =
+          'Archivo inválido. Se mantiene la serie anterior.'
+      }
+      $('file').value = ''
+    }
+    $('download').onclick = () => {
+      const a = document.createElement('a')
+      a.href = URL.createObjectURL(
+        new Blob(
+          [
+            JSON.stringify(
+              { protocol: 'forecast-01', source, window: 12, rows, scores },
+              null,
+              2,
+            ),
+          ],
+          { type: 'application/json' },
+        ),
+      )
+      a.download = 'remedy-validacion.json'
+      a.click()
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000)
+    }
+    $('reset').onclick = () =>
+      load(sample(), 'Ejemplo sintético del corredor aéreo · sin incidentes')
+    $('cursor').oninput = draw
+    $('method').onchange = draw
+    window.onresize = draw
+    $('reset').click()
+  </script>
+</html>

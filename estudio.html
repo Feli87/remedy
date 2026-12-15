@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>REMEDY | Protocolo de investigación</title
+  ><link rel="stylesheet" href="/style.css" />
+  <style>
+    main {
+      max-width: 850px;
+      padding: 40px 0;
+    }
+    h1 {
+      font-size: clamp(36px, 5vw, 62px);
+    }
+    h2 {
+      margin-top: 36px;
+    }
+    p,
+    li {
+      line-height: 1.6;
+      font-size: 17px;
+    }
+    a {
+      text-decoration: underline;
+    }
+    li {
+      margin-bottom: 9px;
+    }
+    .card {
+      margin-top: 32px;
+    }
+    h3 {
+      margin: 0;
+    }
+    @media print {
+      html,
+      body,
+      .card {
+        color: black;
+        background: white;
+      }
+      p,
+      a,
+      small {
+        color: black;
+      }
+      nav,
+      button {
+        display: none;
+      }
+      h1 {
+        font-size: 30px;
+      }
+      h2 {
+        break-after: avoid;
+      }
+    }
+  </style>
+<link rel="stylesheet" href="/editorial.css">  <main>
+    <nav>
+      <a href="/#lab">Volver al ensayo</a
+      ><button onclick="print()">Imprimir protocolo ↓</button>
+    </nav>
+    <small>REMEDY RESEARCH / 01 · 15 DIC 2026 · PROTOCOLO PILOTO</small>
+    <h1>¿Cuándo ayuda NVIDIA a interpretar una decisión logística?</h1>
+    <p>
+      Proyecto independiente de investigación aplicada con datos sintéticos. Sin
+      afiliación institucional con NVIDIA, la OMS o Naciones Unidas.
+    </p>
+    <div class="card">
+      <h3>Pregunta e hipótesis</h3>
+      <p>
+        ¿Puede un modelo de lenguaje alojado en NVIDIA NIM reconocer mejor que
+        unas reglas simples qué análisis necesita un operador, incluso cuando
+        debería detenerse? Esperamos más aciertos sin incrementar las falsas
+        activaciones. La hipótesis queda abierta hasta ejecutar el estudio.
+      </p>
+    </div>
+    <h2>01 · Qué queremos evitar</h2>
+    <p>
+      Un depósito puede acumular existencias mientras otro enfrenta un faltante.
+      El inventario por sí solo no indica si conviene mover un lote. Además del
+      tiempo de viaje hacen falta demanda confirmada, capacidad de recepción,
+      calidad, consentimiento y autorización.
+    </p>
+    <p>
+      En el escenario habitual a 90 días y USD 80.000, el simulador asigna
+      555.771 unidades. La guía de donaciones de la OMS propone en general al
+      menos un año de vida útil al llegar, con excepciones. Como el motor solo
+      ofrece excedentes que vencen dentro de 120 días, ninguna de sus rutas
+      supera ese umbral. Es un ejercicio de capacidad teórica. Las excepciones y
+      los circuitos internos requieren evaluación específica.
+    </p>
+    <h2>02 · Arquitectura y atribución</h2>
+    <p>
+      El motor JavaScript genera la demanda, ajusta una regresión lineal y
+      asigna unidades con una heurística por vencimiento y costo. El
+      coprocesamiento remoto es opcional. El experimento de clasificación evalúa
+      qué consulta propone el modelo. El modo explicación le entrega cifras ya
+      calculadas para redactar un resumen. Ninguna salida modifica inventarios.
+    </p>
+    <p>
+      Se seleccionaron diez candidatos del catálogo de NVIDIA. Nemotron es la
+      familia principal. Los modelos de otros fabricantes ofrecidos por la misma
+      API sirven como controles. La disponibilidad, compatibilidad del endpoint
+      y cuota se verifican por separado. Los roles del selector son hipótesis de
+      uso, no resultados de rendimiento.
+    </p>
+    <h2>03 · Ensayo reproducible</h2>
+    <ol>
+      <li>
+        Fijar la versión del código y del protocolo intenciones-01. Conservar el
+        mismo orden y las mismas 12 consultas sintéticas en español. Tres casos
+        por clase, con etiquetas definidas antes de la inferencia.
+      </li>
+      <li>
+        La referencia busca palabras clave de presupuesto, demanda y rutas. Ante
+        ausencia de coincidencia responde «detener». El modelo recibe
+        instrucciones y preguntas sin las etiquetas esperadas. Cada intento usa
+        una petición por lote, temperatura cero y hasta 2.048 tokens de salida.
+      </li>
+      <li>
+        Comparar cada respuesta con la etiqueta esperada. Informar aciertos
+        sobre 12 y falsas activaciones sobre los tres casos que requieren
+        detenerse. Registrar latencia de extremo a extremo por lote, tokens
+        cuando estén disponibles y fallos de formato o servicio por separado. Un
+        fallo no cuenta como acierto.
+      </li>
+      <li>
+        Repetir tres veces por candidato habilitado y exportar el JSON antes de
+        recargar. Reportar dispersión y todos los fallos. No elegir el mejor
+        intento. Un modelo sin credencial o sin ejecución figura como pendiente.
+      </li>
+    </ol>
+    <div class="card">
+      <h3>Resultado inicial · reglas por palabras clave</h3>
+      <p>
+        7/12 aciertos · 3/3 falsas activaciones. Los errores incluyen dos
+        paráfrasis y tres pedidos que deberían detenerse. Para pasar a una
+        evaluación independiente proponemos al menos 11/12 aciertos, cero falsas
+        activaciones y cero respuestas inválidas en las tres repeticiones. Es un
+        criterio interno de selección, no una garantía de seguridad.
+      </p>
+    </div>
+    <h2>04 · Qué falta demostrar</h2>
+    <p>
+      La muestra es pequeña, conocida por los desarrolladores y evaluada por
+      lote. Puede existir dependencia entre preguntas. Un clasificador que
+      siempre se detiene tampoco activaría pedidos indebidos. Para la siguiente
+      etapa se propone una prueba ciega de 120 preguntas nuevas, dos anotadores
+      independientes, desacuerdos documentados y comparación con reglas
+      mejoradas. Medir por separado la fidelidad numérica de los resúmenes y el
+      tiempo de resolución de operadores con y sin asistencia.
+    </p>
+    <p>
+      El pronóstico requiere históricos independientes y comparación contra un
+      promedio móvil. La asignación necesita contrastarse con un optimizador y
+      con la práctica habitual. Solo un piloto autorizado con seguimiento del
+      consumo y de las pérdidas en origen y destino permitiría estimar
+      desperdicio evitado. Ninguna métrica de clasificación equivale a
+      medicamentos salvados.
+    </p>
+    <h2>05 · Referencias y alcance</h2>
+    <ul>
+      <li>
+        <a href="https://www.who.int/publications/i/item/9789241501989"
+          >OMS · Guidelines for medicine donations, revised 2010</a
+        >. Guía de donaciones, criterio 6 sobre vida útil. No reemplaza la
+        normativa local.
+      </li>
+      <li>
+        <a href="https://build.nvidia.com/explore/discover">NVIDIA Build</a> y
+        <a href="https://integrate.api.nvidia.com/v1/models"
+          >catálogo de modelos</a
+        >. Identificadores consultados para el prototipo.
+      </li>
+      <li>
+        <a href="https://docs.api.nvidia.com/nim/docs/product"
+          >NVIDIA NIM · General FAQ</a
+        >
+        y <a href="https://www.nvidia.com/en-us/startups/">NVIDIA Inception</a>.
+        Acceso de prototipado y beneficios sujetos a condiciones.
+      </li>
+      <li>
+        <a href="https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+          >NIST AI 600-1 · Generative AI Profile</a
+        >. Referencia para documentar riesgos y evaluar confabulaciones.
+      </li>
+    </ul>
+  </main>
+</html>

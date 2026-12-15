@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es-AR">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>REMEDY · Corredor aéreo</title
+  ><link rel="stylesheet" href="style.css" /><link
+    rel="stylesheet"
+    href="air.css"
+  />
+  <link rel="stylesheet" href="/editorial.css"><header>
+    <a href="/" class="brand">✚ REMEDY</a>
+    <nav>
+      <a href="/operations.html">Simular un año</a> <a href="/">Centro global</a
+      ><a href="#board">Vuelos</a><a href="#study">Investigación</a
+      ><a href="#ai">NVIDIA</a> <a href="/validation.html">Pronósticos</a>
+    </nav>
+    <small>SIMULACIÓN / 02</small>
+  </header>
+  <main>
+    <section class="intro">
+      <div>
+        <small>ARGENTINA · CORREDOR DOMÉSTICO</small>
+        <h1>Un vuelo previsto.<br />Una entrega posible.</h1>
+        <p>
+          ¿Podemos cubrir faltantes en Córdoba aprovechando la bodega disponible
+          de vuelos que ya salen de Buenos Aires? Probá qué cambia durante una
+          semana simulada.
+        </p>
+      </div>
+      <div class="ticket">
+        <div class="strip"><b>AEP</b><span>✈</span><b>COR</b></div>
+        <div class="row"><span>Buenos Aires</span><span>Córdoba</span></div>
+        <div class="row">
+          <span>Lote ficticio · RM-A04</span
+          ><span>Recepción hasta las 16:00</span>
+        </div>
+      </div>
+    </section>
+    <form class="card settings" id="settings">
+      <label>Incidente<select id="event"></select></label>
+      <label>Margen de producción<select id="buffer"></select></label>
+      <label>Reserva en origen<select id="reserve"></select></label>
+      <label>Faltante en destino<select id="need"></select></label>
+      <button type="button" id="restore">↺ Reiniciar</button>
+    </form>
+    <p class="note">
+      Ejercicio independiente del mapa mundial. Horarios, tarifas, capacidad y
+      consumos sintéticos. No se realizan reservas reales.
+    </p>
+    <section id="results" aria-live="polite"></section>
+    <section id="board">
+      <small>01 / OPERACIÓN AEROPORTUARIA</small>
+      <h2>¿Qué vuelos pueden llevar el lote?</h2>
+      <p>
+        La carga llega a la terminal a las 07:30. El cierre es 90 minutos antes
+        del despegue. En Córdoba sumamos dos horas para descarga, control y
+        entrega al receptor. Hora argentina.
+      </p>
+      <div class="scrollboard">
+        <table>
+          <thead>
+            <tr>
+              <th>Vuelo</th>
+              <th>Cierre</th>
+              <th>Salida</th>
+              <th>Arribo</th>
+              <th>Entrega</th>
+              <th>Bodega libre</th>
+              <th>Asignación</th>
+              <th>USD</th>
+            </tr>
+          </thead>
+          <tbody id="flights"></tbody>
+        </table>
+      </div>
+    </section>
+    <section>
+      <small>02 / TRAZABILIDAD</small>
+      <h2>Del plan al consumo</h2>
+      <div id="path"></div>
+      <div id="audit"></div>
+    </section>
+    <section id="study">
+      <small>03 / EXPERIMENTO REPRODUCIBLE</small>
+      <h2>¿Qué pasa al repetirlo 52 semanas?</h2>
+      <p>
+        En cada semana, solo usamos las 12 anteriores para producir y asignar.
+        Después revelamos la demanda observada y medimos el costo de
+        equivocarnos. Repetimos el incidente elegido en todas las semanas como
+        prueba de estrés.
+      </p>
+      <div id="metrics"></div>
+      <details>
+        <summary>Método, supuestos y limitaciones</summary>
+        <p>
+          Una regresión lineal pronostica el consumo local semanal. La
+          producción ajustada suma el margen y redondea hacia arriba a cajas de
+          100 unidades. Se protege la previsión más la reserva seleccionada
+          hasta agotar existencias. Cada caja ocupa 50 litros y pesa 10 kg. Se
+          elige el primer vuelo apto y se divide la carga entre vuelos hasta
+          cubrir la necesidad o agotar el cupo. Se imputan USD 50 por vuelo
+          usado más USD 1 a 3 por kg. No incluye costos de producción ni última
+          milla.
+        </p>
+        <p>
+          Comparamos semanas independientes sin arrastre de inventario, pedidos
+          pendientes ni vencimiento dentro del período. La demanda en destino se
+          supone confirmada. La semilla 24015 genera 64 observaciones
+          sintéticas. Las primeras 12 inician la serie. Las 52 ventanas se
+          solapan y no constituyen ensayos independientes. El ejemplo de arriba
+          usa otra historia fija. El saldo neto es la disminución del faltante
+          de ambas sedes al incorporar vuelos, frente a producción ajustada sin
+          vuelos.
+        </p>
+        <p>
+          Los excedentes podrían seguir siendo útiles. No equivalen a
+          desperdicio evitado. El transporte terrestre debe compararse antes de
+          elegir el modo. Las reglas de tiempo y costo son supuestos del
+          ejemplo. El corredor no modela donaciones internacionales ni acredita
+          aptitud sanitaria.
+        </p>
+        <p>
+          Referencias de diseño ·
+          <a href="https://www.iata.org/en/programs/cargo/e/one-record/"
+            >IATA ONE Record</a
+          >
+          y
+          <a
+            href="https://www.iata.org/contentassets/6d7404d9ccca4e4e9c4ce146e4a2acb1/es_tcr_acceptance_checklist.pdf"
+            >lista de aceptación para carga con control de temperatura</a
+          >.
+        </p>
+      </details>
+      <button class="cta" id="evidence">Descargar evidencia JSON ↓</button>
+    </section>
+    <section class="card" id="ai">
+      <small>04 / NVIDIA NIM</small>
+      <h2>Explicar la decisión</h2>
+      <p>
+        El servidor recalcula el escenario y solo envía resultados ficticios a
+        NVIDIA si pedís la explicación. El modelo no modifica los cupos ni
+        aprueba despachos.
+      </p>
+      <div class="filters">
+        <select id="model" aria-label="Modelo NVIDIA"></select
+        ><button id="explain" disabled>Solicitar explicación</button>
+      </div>
+      <p id="response" role="status"></p>
+    </section>
+    <footer>
+      <a href="/estudio.html">Protocolo del copiloto ↗</a
+      ><a href="/">Volver al mapa</a>
+    </footer>
+  </main>
+  <script type="module" src="board.js"></script>
+</html>
