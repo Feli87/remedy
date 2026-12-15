@@ -32,6 +32,7 @@ http
         'globe.js',
         'land.json',
         'engine.js',
+        'globalsync.html', 'globalsync.js', 'globalsync.css', 'gs-globe.js', 'network.js', 'airports.json',
       ].includes(f)
     )
       return res.writeHead(404).end()

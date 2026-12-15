@@ -31,19 +31,27 @@ export const GATEWAYS = {
   ZA: ['JNB'], ET: ['ADD'], AE: ['DXB'], SG: ['SIN'], GB: ['LHR'], CA: ['YYZ'],
 }
 
+// Nombres en castellano de las sedes de los escenarios (OurAirports trae muchos en inglés o sin tildes).
+export const CITY_ES = {
+  BOG: 'Bogotá', CDG: 'París', COR: 'Córdoba', CPC: 'San Martín de los Andes', EZE: 'Buenos Aires (Ezeiza)',
+  FRA: 'Fráncfort', JNB: 'Johannesburgo', LHR: 'Londres', LPB: 'La Paz', MEX: 'Ciudad de México',
+  MVD: 'Montevideo', NRT: 'Tokio (Narita)', PRA: 'Paraná', RGL: 'Río Gallegos', SCL: 'Santiago de Chile',
+  SYD: 'Sídney', VVI: 'Santa Cruz de la Sierra', CTC: 'San Fernando del Valle de Catamarca',
+}
+
 export const F18_HALF_LIFE = 109.77 // minutos, dato físico
 
 export const PRODUCTS = {
-  antiofidico: { name: 'Suero antiofídico', cold: '2–8 °C', unit: 'frascos' },
-  plaquetas: { name: 'Plaquetas', cold: '20–24 °C en agitación', unit: 'unidades' },
-  f18: { name: 'FDG con flúor-18 (PET)', cold: 'blindaje de plomo', unit: 'dosis' },
-  sarampion: { name: 'Vacuna contra el sarampión', cold: '2–8 °C', unit: 'dosis ×100' },
-  potabilizadora: { name: 'Kit potabilizador', cold: 'ambiente', unit: 'kits' },
-  huerfano: { name: 'Medicamento huérfano', cold: '2–8 °C', unit: 'tratamientos' },
-  repuesto: { name: 'Tubo de rayos X para tomógrafo', cold: 'ambiente, frágil', unit: 'piezas' },
-  celulas: { name: 'Células madre de donante', cold: '2–8 °C, en mano', unit: 'bolsas' },
-  leche: { name: 'Leche humana de banco', cold: '−18 °C', unit: 'litros' },
-  insulina: { name: 'Insulina', cold: '2–8 °C', unit: 'cajas' },
+  antiofidico: { name: 'Suero antiofídico', cold: '2–8 °C', unit: ['frasco', 'frascos'] },
+  plaquetas: { name: 'Plaquetas', cold: '20–24 °C en agitación', unit: ['unidad', 'unidades'] },
+  f18: { name: 'FDG con flúor-18 (PET)', cold: 'blindaje de plomo', unit: ['dosis', 'dosis'] },
+  sarampion: { name: 'Vacuna contra el sarampión', cold: '2–8 °C', unit: ['dosis ×100', 'dosis ×100'] },
+  potabilizadora: { name: 'Kit potabilizador', cold: 'ambiente', unit: ['kit', 'kits'] },
+  huerfano: { name: 'Medicamento huérfano', cold: '2–8 °C', unit: ['tratamiento', 'tratamientos'] },
+  repuesto: { name: 'Tubo de rayos X para tomógrafo', cold: 'ambiente, frágil', unit: ['pieza', 'piezas'] },
+  celulas: { name: 'Células madre de donante', cold: '2–8 °C, en mano', unit: ['bolsa', 'bolsas'] },
+  leche: { name: 'Leche humana de banco', cold: '−18 °C', unit: ['litro', 'litros'] },
+  insulina: { name: 'Insulina', cold: '2–8 °C', unit: ['caja', 'cajas'] },
 }
 
 const H = 60, D = 24 * H
@@ -52,7 +60,7 @@ const H = 60, D = 24 * H
 
 export function indexAirports(data) {
   const list = data.airports.map(([iata, name, city, country, continent, lon, lat, hub]) =>
-    ({ iata, name, city, country, continent, lon, lat, hub: !!hub }))
+    ({ iata, name, city: CITY_ES[iata] || city, country, continent, lon, lat, hub: !!hub }))
   const byCode = new Map(list.map((a) => [a.iata, a]))
   const hubsByCountry = new Map()
   for (const a of list) if (a.hub) {
@@ -196,7 +204,7 @@ const lot = (iata, product, units, expiry, extra = {}) => ({ iata, product, unit
 export const SCENARIOS = [
   {
     id: 'antiofidico', title: 'Antiofídico en el norte', level: 'L0–L1', region: 'NOA y NEA, Argentina',
-    focus: [-63, -26, 2.6], startHour: 8, horizon: 4 * D, depot: 'EZE',
+    focus: [-63, -26, 4.2], startHour: 8, horizon: 4 * D, depot: 'EZE',
     story: 'Verano en el norte: los accidentes con serpientes se concentran en pocas semanas. El suero existe, pero está repartido en pocas sedes y cada hora cuenta.',
     stock: [lot('EZE', 'antiofidico', 60, 400 * D), lot('TUC', 'antiofidico', 10, 300 * D), lot('RES', 'antiofidico', 8, 30 * D),
       lot('COR', 'antiofidico', 12, 200 * D), lot('SLA', 'antiofidico', 4, 12 * D), lot('PSS', 'antiofidico', 6, 9 * D)],
@@ -205,7 +213,7 @@ export const SCENARIOS = [
   },
   {
     id: 'plaquetas', title: 'Plaquetas en un fin de semana largo', level: 'L1', region: 'Argentina',
-    focus: [-64, -36, 1.7], startHour: 8, horizon: 4 * D, depot: 'AEP',
+    focus: [-64, -36, 2.7], startHour: 8, horizon: 4 * D, depot: 'AEP',
     story: 'Las plaquetas duran pocos días. Un banco con excedente el viernes y otro sin stock el domingo: el mismo problema de REMEDY, entre ciudades con vuelo.',
     stock: [lot('AEP', 'plaquetas', 40, 3 * D), lot('COR', 'plaquetas', 18, 2 * D), lot('ROS', 'plaquetas', 14, 1.5 * D),
       lot('MDZ', 'plaquetas', 16, 4 * D), lot('NQN', 'plaquetas', 6, 2.5 * D), lot('TUC', 'plaquetas', 10, 1 * D),
@@ -215,7 +223,7 @@ export const SCENARIOS = [
   },
   {
     id: 'f18', title: 'Radiofármaco para PET', level: 'L0–L1', region: 'Argentina',
-    focus: [-64, -33, 1.9], startHour: 5, horizon: 2 * D, depot: 'AEP', decay: true,
+    focus: [-64, -33, 2.9], startHour: 5, horizon: 2 * D, depot: 'AEP', decay: true,
     // Turnos aprobados de antemano, camionetas dedicadas hasta 350 km a 90 km/h y entrega directa al servicio.
     rules: { approval: 0, pickup: 20, groundKm: 350, groundKmh: 90, lastMile: 30 },
     story: 'El flúor-18 pierde la mitad de su actividad cada 110 minutos. Cada dosis sale del ciclotrón con 8 veces lo necesario: hay unos 330 minutos de puerta a puerta. La red cubre lo que la física permite; lo que queda afuera necesita un ciclotrón propio.',
@@ -232,7 +240,7 @@ export const SCENARIOS = [
   },
   {
     id: 'sarampion', title: 'Brote de sarampión', level: 'L2', region: 'Sudamérica',
-    focus: [-62, -18, 1.25], startHour: 8, horizon: 5 * D, depot: 'GRU',
+    focus: [-62, -18, 1.6], startHour: 8, horizon: 5 * D, depot: 'GRU',
     story: 'Un brote obliga a vacunar rápido alrededor de cada caso. Las dosis existen en la región, pero en otros países. La red cruza fronteras con el despacho ya preparado.',
     stock: [lot('GRU', 'sarampion', 80, 200 * D), lot('EZE', 'sarampion', 30, 90 * D), lot('SCL', 'sarampion', 25, 60 * D),
       lot('BOG', 'sarampion', 20, 40 * D), lot('LIM', 'sarampion', 10, 25 * D), lot('MVD', 'sarampion', 12, 15 * D)],
@@ -241,7 +249,7 @@ export const SCENARIOS = [
   },
   {
     id: 'inundacion', title: 'Inundación en el Litoral', level: 'L1–L2', region: 'Litoral argentino y países vecinos',
-    focus: [-59, -29, 2.4], startHour: 8, horizon: 4 * D, depot: 'AEP',
+    focus: [-59, -29, 3.8], startHour: 8, horizon: 4 * D, depot: 'AEP',
     closures: [{ iata: 'SFN', from: 0, to: 36 * H }, { iata: 'PRA', from: 0, to: 48 * H }, { iata: 'RES', from: 12 * H, to: 30 * H }],
     story: 'El agua cierra aeropuertos y corta el agua potable. La red esquiva las pistas cerradas y entrega por la sede abierta más cercana, con el último tramo por tierra.',
     stock: [lot('AEP', 'potabilizadora', 120, 999 * D), lot('COR', 'potabilizadora', 40, 999 * D), lot('ASU', 'potabilizadora', 30, 999 * D),
@@ -259,7 +267,7 @@ export const SCENARIOS = [
   },
   {
     id: 'repuesto', title: 'Tomógrafo parado', level: 'L1–L3', region: 'América',
-    focus: [-70, 0, 1.1], startHour: 8, horizon: 6 * D, depot: 'MIA',
+    focus: [-70, 0, 1.25], startHour: 8, horizon: 6 * D, depot: 'MIA',
     story: 'Un tomógrafo sin su tubo deja de atender. La pieza es cara y hay pocas. Cada hora que llega antes es un día de estudios que se recupera.',
     stock: [lot('MIA', 'repuesto', 5, 999 * D), lot('GRU', 'repuesto', 2, 999 * D), lot('EZE', 'repuesto', 1, 999 * D), lot('BOG', 'repuesto', 1, 999 * D)],
     requests: requests(71, ['NQN', 'SLA', 'LIM', 'SCL', 'BOG', 'USH', 'UIO', 'CWB'], 8,
@@ -281,7 +289,7 @@ export const SCENARIOS = [
   },
   {
     id: 'leche', title: 'Leche humana para prematuros', level: 'L0–L1', region: 'Argentina',
-    focus: [-64, -34, 1.9], startHour: 8, horizon: 5 * D, depot: 'AEP',
+    focus: [-64, -34, 2.7], startHour: 8, horizon: 5 * D, depot: 'AEP',
     story: 'Un banco de leche con excedente y una neonatología sin donantes, a 800 km. Congelada viaja bien; lo que falta es saber que existe.',
     stock: [lot('AEP', 'leche', 30, 20 * D), lot('COR', 'leche', 12, 6 * D), lot('ROS', 'leche', 10, 4 * D), lot('MDZ', 'leche', 8, 3 * D), lot('TUC', 'leche', 6, 2 * D)],
     requests: requests(83, ['RES', 'SDE', 'SLA', 'NQN', 'BHI', 'MDQ', 'CNQ', 'JUJ'], 14,
@@ -289,7 +297,7 @@ export const SCENARIOS = [
   },
   {
     id: 'insulina', title: 'Insulina tras un corte de luz', level: 'L0–L1', region: 'Comahue y Cuyo',
-    focus: [-68, -38, 2.6], startHour: 8, horizon: 3 * D, depot: 'AEP',
+    focus: [-68, -38, 3.6], startHour: 8, horizon: 3 * D, depot: 'AEP',
     story: 'Un corte de luz de dos días rompe la cadena de frío de farmacias y hogares. Las sedes vecinas reponen antes de que se note el faltante.',
     stock: [lot('MDZ', 'insulina', 40, 120 * D), lot('BHI', 'insulina', 25, 90 * D), lot('COR', 'insulina', 30, 60 * D), lot('AEP', 'insulina', 80, 200 * D),
       lot('NQN', 'insulina', 6, 2 * D), lot('BRC', 'insulina', 4, 1 * D)],

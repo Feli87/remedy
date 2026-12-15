@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="es-AR">
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" /><meta
+    name="description"
+    content="GloBalSync: una sede en cada aeropuerto que mueve productos vitales según su reloj, de lo local a lo global. Diez escenarios simulados con y sin red, con datos sintéticos."
+  /><title>REMEDY · GloBalSync</title
+  ><link rel="stylesheet" href="/style.css" /><link rel="stylesheet" href="/editorial.css" /><link
+    rel="stylesheet"
+    href="/globalsync.css"
+  />
+  <header>
+    <a class="brand" href="/"><span class="mark">✚</span> REMEDY</a>
+    <nav>
+      <a href="/">Centro global</a><a href="/operations.html">Operaciones</a
+      ><a class="mint" href="/globalsync.html">GloBalSync</a><a href="/air.html">Vuelos</a
+      ><a href="/validation.html">Pronósticos</a>
+    </nav>
+    <small>RED DE SEDES · DATOS SINTÉTICOS</small>
+  </header>
+  <main class="gs">
+    <section class="gs-hero">
+      <small>GLOBALSYNC / 05</small>
+      <h1>Una sede en cada aeropuerto.</h1>
+      <p class="lead">
+        Cuando un producto vital falta en una ciudad y sobra en otra, la red lo sabe y lo mueve en el próximo vuelo
+        que sirve. Cada sede ve el stock, los vencimientos y los pedidos de todas las demás. La urgencia la marca el
+        reloj del producto, no su precio.
+      </p>
+      <dl class="gs-figures" id="figures"></dl>
+    </section>
+
+    <section class="gs-levels" aria-labelledby="levels-title">
+      <h2 id="levels-title" class="sr">Niveles de la red</h2>
+      <article><small>L0 · LOCAL</small><h3>La ciudad</h3><p>Hospitales, bancos y farmacias alrededor de una sede. Va por tierra.</p></article>
+      <article><small>L1 · NACIONAL</small><h3>El país</h3><p>De sede a sede por cabotaje, con escala en un hub cuando hace falta.</p></article>
+      <article><small>L2 · REGIONAL</small><h3>El continente</h3><p>Entre países vecinos, con el despacho aduanero preparado por la red.</p></article>
+      <article><small>L3 · GLOBAL</small><h3>El mundo</h3><p>Entre continentes, por las puertas internacionales de cada país.</p></article>
+    </section>
+
+    <section class="gs-lab" aria-labelledby="lab-title">
+      <div class="gs-scenarios">
+        <small id="lab-title">01 / ELEGÍ UN ESCENARIO</small>
+        <ol id="scenarios"></ol>
+      </div>
+
+      <div class="gs-stage">
+        <div class="gs-stagehead">
+          <div>
+            <small id="sc-level"></small>
+            <h2 id="sc-title"></h2>
+            <p id="sc-story"></p>
+          </div>
+          <div class="gs-mode" role="group" aria-label="Comparar">
+            <button id="mode-net" aria-pressed="true">Con red</button
+            ><button id="mode-base" aria-pressed="false">Sin red</button>
+          </div>
+        </div>
+        <div class="gs-canvas">
+          <canvas
+            id="globe"
+            width="900"
+            height="900"
+            aria-label="Globo con las sedes de la red y los envíos del escenario. Los mismos datos están en la tabla de envíos."
+          ></canvas>
+          <div class="gs-zoom">
+            <button id="zoom-in" aria-label="Acercar">+</button><button id="zoom-out" aria-label="Alejar">−</button
+            ><button id="zoom-fit" aria-label="Volver al encuadre del escenario">↺</button>
+          </div>
+          <p class="gs-key">
+            <span><i class="k-origin"></i>Sede con stock</span><span><i class="k-dest"></i>Pedido</span
+            ><span><i class="k-closed"></i>Pista cerrada</span>
+            <span><i class="k-stop"></i>Escala</span><span><i class="k-air"></i>Vuelo</span
+            ><span><i class="k-ground"></i>Tierra</span>
+          </p>
+        </div>
+        <div class="gs-transport">
+          <button id="play">▶ Reproducir</button
+          ><input id="time" type="range" min="0" value="0" aria-label="Momento de la simulación" /><output
+            id="clock"
+          ></output
+          ><select id="speed" aria-label="Velocidad">
+            <option value="1">1 h por segundo</option>
+            <option value="3" selected>3 h por segundo</option>
+            <option value="8">8 h por segundo</option>
+          </select>
+        </div>
+      </div>
+
+      <aside class="gs-queue" aria-labelledby="queue-title">
+        <div class="gs-queuehead"><small id="queue-title">COLA · IMPORTANTE</small><small id="queue-count"></small></div>
+        <ol id="queue" aria-live="polite"></ol>
+      </aside>
+    </section>
+
+    <section class="gs-results" aria-labelledby="results-title">
+      <small>02 / EL MISMO ESCENARIO, CON Y SIN RED</small>
+      <h2 id="results-title">Qué cambia cuando las sedes se ven entre sí</h2>
+      <div id="results"></div>
+      <p class="note" id="levels-used"></p>
+    </section>
+
+    <details class="gs-ships">
+      <summary>Ver todos los envíos del escenario</summary>
+      <div class="wrap" id="ships"></div>
+    </details>
+
+    <section class="gs-text" aria-labelledby="opt-title">
+      <small>03 / LA OPTIMIZACIÓN OBLIGATORIA</small>
+      <h2 id="opt-title">Para entrar a la red, cada sede tiene que mostrar lo que tiene.</h2>
+      <div class="gs-cols">
+        <p><b>El stock inmóvil se vuelve visible.</b> Lo que hoy vence en un depósito pasa a ser un excedente que otra ciudad puede usar.</p>
+        <p><b>El desperdicio se mide.</b> Cada unidad vencida queda registrada como una oportunidad perdida de toda la red, no de un depósito.</p>
+        <p><b>Se elige lo que vence antes.</b> Entre los orígenes que llegan a tiempo, la red manda el lote más cercano a vencer.</p>
+      </div>
+    </section>
+
+    <section class="gs-text" aria-labelledby="todo-title">
+      <small>04 / LO QUE HAY QUE RESOLVER</small>
+      <h2 id="todo-title">Una red así no depende solo del software.</h2>
+      <div class="gs-cols">
+        <p><b>Regulación.</b> Un medicamento no cruza fronteras libremente. Los niveles L2 y L3 necesitan acuerdos entre países.</p>
+        <p><b>Cadena de frío y custodia.</b> Saber siempre dónde está el lote, a qué temperatura y en manos de quién.</p>
+        <p><b>Datos.</b> La red mueve productos, no historias clínicas. Los pedidos viajan sin datos de pacientes.</p>
+        <p><b>Decisión humana.</b> La red propone y prepara; una persona aprueba cada envío importante.</p>
+        <p><b>Quién paga.</b> Fondo común, costo por uso o servicio público: cambia el diseño entero.</p>
+      </div>
+    </section>
+
+    <section class="gs-text" aria-labelledby="method-title">
+      <small>05 / MÉTODO Y LÍMITES</small>
+      <h2 id="method-title">Qué es real y qué es simulado</h2>
+      <div class="gs-cols">
+        <p>
+          <b>Real.</b> Las sedes son aeropuertos con vuelos regulares y código IATA, de
+          <a href="https://ourairports.com/data/" rel="noreferrer">OurAirports</a> (dominio público). La vida media del
+          flúor-18 es de 109,77 minutos.
+        </p>
+        <p>
+          <b>Sintético.</b> Horarios, frecuencias, escalas, stocks, pedidos y plazos. Las puertas internacionales de cada
+          país se eligieron a mano para este prototipo. Sin red significa: solo el stock propio o el depósito de
+          referencia por logística estándar.
+        </p>
+        <p><b>Supuestos operativos.</b></p>
+      </div>
+      <dl class="gs-rules" id="rules"></dl>
+    </section>
+  </main>
+  <footer>REMEDY / GLOBALSYNC · DATOS FICTICIOS · SIN TRANSFERENCIAS REALES</footer>
+  <script type="module" src="/globalsync.js"></script>
+</html>
